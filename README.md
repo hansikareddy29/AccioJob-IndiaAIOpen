@@ -37,3 +37,24 @@ Set `ENABLE_EVAL_HOOKS=true`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.ne
 .venv/bin/pytest -v
 .venv/bin/python eval/run_eval.py
 ```
+
+## Test Logins / Demo Access
+- No login is required to open the Ops Console (`/`).
+- Click **Seed Demo NDRs** to populate sample shipments immediately, or pass your own TMS sandbox key (`POST /v1/sandbox/tenants`) and click **Sync TMS NDRs**.
+
+## Feature Status
+| Requirement | Status | Details |
+| :--- | :--- | :--- |
+| **M1** Discovery note (`docs/discovery.md`) | Complete | Users, workflow, metrics, scope/non-scope, risks |
+| **M2** TMS integration (`app/tms_client.py`) | Complete | 30 RPM sliding-window limiter, retries/backoff + jitter, pagination, `Idempotency-Key` |
+| **M3** Conversation agent (`app/agent.py`) | Complete | All 5 reason codes, EN/Hinglish/HI/TA, confirmation, 1 reminder, abuse close, no-Sunday IST dates |
+| **M4** Write-back & timeline (`app/db.py`, `app/main.py`) | Complete | Idempotent TMS write-backs + per-shipment timeline |
+| **M5** Ops console (`static/`) | Complete | Filters, WhatsApp chat view, human takeover, KPI metrics |
+| **M6** Safety (`app/pii.py`, `app/agent.py`) | Complete | PII masking in LLM prompts/logs, no discount/refund promises, `STOP` opt-out |
+| **G1** Eval harness (`eval/run_eval.py`) | Complete | 300/300 accuracy on sample conversations + ₹ cost/rescued shipment |
+| **G2** Per-brand config (`app/brand_config.py`) | Complete | Tone, allowed actions, languages (`GET /api/ops/brands`) |
+| **Bonus** Pincode check & native scripts | Complete | `GET /v1/pincodes/{pin}` check + native Hindi & Tamil script replies |
+| **Bonus** Outbound voice call | Not built | Scoped out for v1 |
+
+## AI Usage Log
+- **Antigravity (Gemini):** Used to scaffold the FastAPI backend, resilient TMS client, multilingual agent, Ops Console UI, tests, eval harness, and documentation (`README.md`, `ARCHITECTURE.md`, `docs/discovery.md`). All generated code was verified via `pytest` (8/8 passed), `eval/run_eval.py` (300/300 passed), and a live end-to-end smoke test against the Dellivery TMS sandbox.

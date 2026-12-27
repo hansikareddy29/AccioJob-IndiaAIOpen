@@ -67,6 +67,17 @@ WAITING_FOR_CUSTOMER
 * `POST /api/ops/sync-tms` — poll open NDRs from TMS
 * `GET /api/ops/brands` — per-brand configuration
 
-## 5. Deployment
+## 5. Data Model (SQLite — `app/db.py`)
+* **`conversations`**: `id` (PK), `awb`, `ndr_id`, `brand`, `reason_code`, `status`, `language`, `cod_amount`, `city`, `customer_name`, `customer_phone`, `original_address`, `tms_api_key`, `pending_outcome` (JSON), `final_action`, `human_takeover`, `reminder_count`, `tokens_in`, `tokens_out`, `cost_inr`, `created_at`, `updated_at`, `resolved_at`.
+* **`messages`**: `id` (PK), `conversation_id` (FK), `sender` (`agent` | `customer` | `ops`), `text`, `created_at`.
+* **`timeline_events`**: `id` (PK), `conversation_id` (FK), `awb`, `event_type`, `detail`, `created_at`.
+
+## 6. Key Design Trade-offs
+* **Hybrid deterministic + optional Gemini 2.0 Flash vs. pure LLM:** Hard-coded safety gates (`STOP`, abuse, no-discount) run *before* the LLM so policies can never be bypassed, and cost stays well under ₹10/rescued shipment while Gemini Flash handles unseen free-form phrasing.
+* **Polling + `Idempotency-Key` vs. webhooks only:** The TMS drops webhooks and sometimes drops HTTP responses after writes succeed; polling paginated `/v1/ndr` plus deterministic SHA-256 `Idempotency-Key` headers guarantees no missed NDRs and no double-bookings.
+* **SQLite vs. Postgres:** Chosen for zero-config speed in a 5-day pilot. On Vercel serverless, `/tmp/dellivery.db` is ephemeral across cold starts—moving to managed Postgres is the first production upgrade.
+* **Vanilla HTML/CSS/JS Ops Console vs. React build:** Zero build-step fragility—FastAPI serves both the API and UI from one process.
+
+## 7. Deployment
 * **Vercel:** Configured via `vercel.json` and `api/index.py` (uses `/tmp/dellivery.db` for SQLite storage on Vercel's serverless runtime).
 * **Required Env Vars:** `ENABLE_EVAL_HOOKS=true`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net`, and optionally `GEMINI_API_KEY`.
