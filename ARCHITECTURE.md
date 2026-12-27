@@ -68,5 +68,5 @@ WAITING_FOR_CUSTOMER
 * `GET /api/ops/brands` — per-brand configuration
 
 ## 5. Deployment
-* **Railway / Render (Recommended):** Persistent server via `Procfile` (`uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`).
-* **Vercel:** Configured via `vercel.json` and `api/index.py` (uses `/tmp/dellivery.db`, which is ephemeral across serverless cold starts).
+* **Vercel:** Configured via `vercel.json` and `api/index.py` (uses `/tmp/dellivery.db` for SQLite storage on Vercel's serverless runtime).
+* **Required Env Vars:** `ENABLE_EVAL_HOOKS=true`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net`, and optionally `GEMINI_API_KEY`.
