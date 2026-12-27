@@ -30,7 +30,8 @@ STATIC_DIR = BASE_DIR / "static"
 
 TMS_BASE_URL = os.getenv("TMS_BASE_URL", "https://d2fx6o52qv8n2b.cloudfront.net")
 DEFAULT_TMS_API_KEY = os.getenv("TMS_API_KEY", "")
-DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./dellivery.db").replace("sqlite:///", "")
+_DEFAULT_DB = "sqlite:////tmp/dellivery.db" if os.getenv("VERCEL") else "sqlite:///./dellivery.db"
+DB_PATH = os.getenv("DATABASE_URL", _DEFAULT_DB).replace("sqlite:///", "")
 
 
 def _eval_hooks_enabled() -> bool:
