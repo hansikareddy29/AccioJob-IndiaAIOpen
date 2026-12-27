@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dellivery — NDR Rescue Ops Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">D</span>
+      <div>
+        <h1>Dellivery NDR Rescue</h1>
+        <p class="subtitle">AI Agent Orchestrator &amp; Gurugram Ops Console</p>
+      </div>
+    </div>
+    <div class="actions">
+      <input id="tmsKeyInput" type="password" placeholder="TMS API Key (optional)" />
+      <button id="syncTmsBtn" class="btn btn-primary">Sync TMS NDRs</button>
+      <button id="seedDemoBtn" class="btn btn-secondary">Seed Demo NDRs</button>
+    </div>
+  </header>
+
+  <section class="metrics-bar">
+    <div class="metric-card">
+      <span class="metric-label">Contacted</span>
+      <span id="mContacted" class="metric-val">0</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Resolved</span>
+      <span id="mResolved" class="metric-val">0</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Rescued %</span>
+      <span id="mRescuedPct" class="metric-val accent">0%</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Median Resolve Time</span>
+      <span id="mMedianTime" class="metric-val">0s</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Cost / Rescued</span>
+      <span id="mCost" class="metric-val">₹0.00</span>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left: Live NDR List & Filters -->
+    <aside class="panel list-panel">
+      <div class="panel-header">
+        <h2>NDR Shipments</h2>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="Search AWB, brand, customer..." />
+        <div class="filter-row">
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="WAITING_FOR_CUSTOMER">Waiting</option>
+            <option value="CONFIRMING">Confirming</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="RTO_CONFIRMED">RTO Confirmed</option>
+            <option value="HANDED_TO_OPS">Handed to Ops</option>
+            <option value="OPTED_OUT">Opted Out</option>
+          </select>
+          <select id="reasonFilter">
+            <option value="">All Reasons</option>
+            <option value="CUSTOMER_NOT_REACHABLE">Unreachable</option>
+            <option value="ADDRESS_ISSUE">Address Issue</option>
+            <option value="COD_NOT_READY">COD Not Ready</option>
+            <option value="CUSTOMER_REFUSED">Refused</option>
+            <option value="FUTURE_DELIVERY_REQUESTED">Future Delivery</option>
+          </select>
+          <select id="langFilter">
+            <option value="">All Langs</option>
+            <option value="en">EN</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">Hindi</option>
+            <option value="ta">Tamil</option>
+          </select>
+        </div>
+      </div>
+      <div id="convList" class="conv-list"></div>
+    </aside>
+
+    <!-- Center: WhatsApp-style Chat + Human Takeover -->
+    <section class="panel chat-panel">
+      <div class="chat-header">
+        <div>
+          <h2 id="chatTitle">Select a shipment</h2>
+          <p id="chatMeta" class="subtitle">Click any NDR on the left to inspect or simulate chat</p>
+        </div>
+        <div class="chat-controls" id="chatControls" style="display:none;">
+          <button id="reminderBtn" class="btn btn-secondary">Send Reminder</button>
+          <button id="takeoverBtn" class="btn btn-warning">Take Over</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="chat-messages">
+        <div class="empty-state">No conversation selected.</div>
+      </div>
+
+      <div class="chat-input-area" id="chatInputArea" style="display:none;">
+        <div class="input-mode-row">
+          <span id="inputModeBadge" class="badge">Customer Simulator (WhatsApp)</span>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" placeholder="Type customer reply (EN / Hinglish / HI / TA) or STOP..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right: Per-Shipment Timeline & Brand Info -->
+    <aside class="panel timeline-panel">
+      <div class="panel-header">
+        <h2>Shipment Timeline</h2>
+      </div>
+      <div id="shipmentDetails" class="shipment-details"></div>
+      <div id="timelineList" class="timeline-list">
+        <div class="empty-state">Select a shipment to view its event timeline.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
